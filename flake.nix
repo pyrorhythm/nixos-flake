@@ -14,7 +14,10 @@
       inputs.nixpkgs.follows = "aurora/nixpkgs";
     };
 
-    sota-connect.url = "path:./inputs/without-sota";
+    sota-connect = {
+      url = "github:pyrorhythm/sota-connect-flake/9fb2767f4e1edba0d9098d000888f47b713eb234";
+      inputs.nixpkgs.follows = "aurora/nixpkgs";
+    };
 
     # Replace just this file with the installer module for a host build.
     machine = {

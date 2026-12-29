@@ -50,7 +50,6 @@ in
           users.${username} = import ../../home-manager;
         };
       }
-    ] ++ nixpkgs.lib.optionals (sota-connect ? nixosModules) [
       sota-connect.nixosModules.default
       ({ config, ... }: {
         services.sota-connect = {

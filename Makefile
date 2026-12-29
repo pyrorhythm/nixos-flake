@@ -1,11 +1,24 @@
 # Before the first switch: nix shell nixpkgs#gnumake -c make help
 HOST := aurora
-HOST_FLAGS := --no-update-lock-file --override-input machine path:/etc/nixos/machine.nix
-ifeq ($(SOTA),1)
-HOST_FLAGS += --override-input sota-connect ./flakes/sota-connect
+# Each flakes/<name> submodule corresponds to a root flake input of that name.
+FLAKES := $(notdir $(shell git config get --file .gitmodules --all --regexp \
+  --value '^flakes/[A-Za-z0-9_-]+$$' '^submodule\..*\.path$$'))
+FROM_SOURCE ?=
+LOCAL_FLAKES := $(sort $(FROM_SOURCE))
+UNKNOWN := $(filter-out $(FLAKES),$(LOCAL_FLAKES))
+ifneq ($(UNKNOWN),)
+$(error Unknown flake(s): $(UNKNOWN). Run make list-flakes)
 endif
 
-.PHONY: help check build diff home-build generations test-switch boot switch rollback
+MISSING := $(foreach name,$(LOCAL_FLAKES),$(if $(wildcard flakes/$(name)/flake.nix),,flakes/$(name)))
+ifneq ($(strip $(MISSING)),)
+$(error Missing local flake(s). Run git submodule update --init -- $(strip $(MISSING)))
+endif
+
+FLAKE_FLAGS := --no-update-lock-file $(foreach name,$(LOCAL_FLAKES),--override-input $(name) ./flakes/$(name))
+HOST_FLAGS := $(FLAKE_FLAGS) --override-input machine path:/etc/nixos/machine.nix
+
+.PHONY: help list-flakes check build diff home-build generations test-switch boot switch rollback
 
 help:
 	@printf '%s\n' \
@@ -14,15 +27,19 @@ help:
 	  'make diff         Build and compare with the running system' \
 	  'make home-build   Build only your Home Manager generation' \
 	  'make generations  List NixOS generations' \
-	  'SOTA=1            Include the Sota GUI and auto-start its system helper' \
+	  'make list-flakes  List submodules available for local overrides' \
+	  'FROM_SOURCE="..." Use local checkouts for space-separated input names' \
 	  '' \
 	  'make test-switch  Activate now without changing the boot default' \
 	  'make boot         Set the next boot default without activating now' \
 	  'make switch       Activate NixOS and Home Manager and set the boot default' \
 	  'make rollback     Switch to the previous system generation'
 
+list-flakes:
+	@printf '%s\n' $(FLAKES)
+
 check:
-	nix flake check --no-update-lock-file
+	nix flake check $(FLAKE_FLAGS)
 
 build diff:
 	nixos-rebuild build --flake .#$(HOST) $(HOST_FLAGS) --no-link $(if $(filter diff,$@),--diff)

@@ -269,15 +269,26 @@
       }
     },
     "sota-connect": {
+      "inputs": {
+        "nixpkgs": [
+          "aurora",
+          "nixpkgs"
+        ]
+      },
       "locked": {
-        "path": "./inputs/without-sota",
-        "type": "path"
+        "lastModified": 1798574418,
+        "narHash": "sha256-zZXB2uuUkk009pcCVUc0q7Iyeh8QPMMMJ19K+/5bQu8=",
+        "owner": "pyrorhythm",
+        "repo": "sota-connect-flake",
+        "rev": "9fb2767f4e1edba0d9098d000888f47b713eb234",
+        "type": "github"
       },
       "original": {
-        "path": "./inputs/without-sota",
-        "type": "path"
-      },
-      "parent": []
+        "owner": "pyrorhythm",
+        "repo": "sota-connect-flake",
+        "rev": "9fb2767f4e1edba0d9098d000888f47b713eb234",
+        "type": "github"
+      }
     },
     "systems": {
       "locked": {

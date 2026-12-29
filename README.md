@@ -31,30 +31,40 @@ back using the saved original system path instead. Check home files separately:
 restore `~/.config/hypr/hyprland.lua.pre-home-manager` if created and needed,
 and restore the Pi backup if necessary. Rollback does not undo mutable merges.
 
-## Optional Sota Connect client
+## Working on embedded flakes
 
-The default host needs no Sota checkout. To work on the published flake,
-initialize its Git submodule. Use a trusted checkout: the override evaluates
-local Nix code. These commands do not launch the client or activate a system:
+Normal builds use published inputs pinned in `flake.nix` and `flake.lock`.
+A plain clone is enough. The Git submodules under `flakes/` are for browsing
+and development. To test changes to [Sota Connect](https://github.com/pyrorhythm/sota-connect-flake):
 
 ```sh
+make list-flakes
 git submodule update --init -- flakes/sota-connect
-nix flake check ./flakes/sota-connect --no-update-lock-file
-make home-build SOTA=1
-make build SOTA=1
+# Create a branch inside the submodule before committing changes.
+make check FROM_SOURCE=sota-connect
+make build FROM_SOURCE=sota-connect
 ```
 
-`make switch SOTA=1` installs `sotavpn` in the user profile and enables
+`FROM_SOURCE` accepts a quoted, space-separated list of input names. It
+applies to checks, builds, diffs and switches. Only the selected inputs use
+local code; the lock file is not rewritten. Use trusted checkouts and `git add`
+new files inside the submodule so Nix sees them. Omit the option to return
+to the published versions without discarding local edits.
+
+For each new flake, use `git submodule add <public-url> flakes/<input-name>`
+and declare the matching root input. Use letters, digits, `_` and `-` for
+names. Publish child commits first, then update the parent gitlink and input
+revision together, run `nix flake lock` and review the lock diff.
+
+## Sota Connect
+
+`make switch` installs `sotavpn` in the user profile and enables
 `sota-connect.service` at boot. The privileged helper can start during the
 switch. Only `pyro` is added to the group that can control the tunnel and
 read its configuration. Log out of the desktop and back in after activation.
 This does not configure VPN auto-connect. Do not connect alongside another
 VPN without a routing and recovery plan.
 
-Repeat the flag on future switches. To remove the integration, disconnect
-Sota first, stop the helper and run `make switch` without the flag. This
-does not erase `/var/lib/sota-connect` or remove unmanaged files in `/usr`.
-
-Each published flake needs its own Git submodule at `flakes/<input-name>`.
-Commit and publish child changes before updating the parent gitlink. Never
-commit a local checkout URL.
+Before rolling back to a generation without the helper, disconnect Sota
+and stop `sota-connect.service`. Rollback does not erase `/var/lib/sota-connect`
+or remove unmanaged files in `/usr`.
