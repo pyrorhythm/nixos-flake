@@ -47,20 +47,37 @@ assert(loadfile(configPath, "t", { hl = mock, next = next }))()
 assert(input.kb_layout == "us,ru" and input.kb_variant == "," and input.kb_options == "")
 assert(env.TERMINAL == "ghostty" and env.NIXOS_OZONE_WL == "1")
 local function command(key, name)
-    local action = assert(bindings["SUPER + " .. key], key)
+    local action = assert(bindings[key], key)
     assert(action.name == "dsp." .. name, key)
     return action.args[1]
 end
-assert(command("Return", "exec_cmd") == env.TERMINAL)
-assert(command("space", "exec_cmd") == "fuzzel")
-assert(command("R", "exec_cmd") == "fuzzel")
-assert(command("Q", "window.close") == nil)
-assert(command("SHIFT + Q", "window.kill") == nil)
-assert(command("SHIFT + V", "window.float").action == "toggle")
+assert(command("SUPER + Return", "exec_cmd") == env.TERMINAL)
+assert(command("SUPER + space", "exec_cmd") == "fuzzel")
+assert(command("SUPER + Q", "window.close") == nil)
+local shiftCmd = "SUPER + SHIFT + "
+assert(command(shiftCmd .. "Q", "window.kill") == nil)
+assert(command("SUPER + CTRL + SHIFT + M", "exec_cmd"):find("hyprshutdown"))
+assert(command(shiftCmd .. "V", "window.float").action == "toggle")
+assert(command(shiftCmd .. "E", "exec_cmd") == "dolphin")
+assert(command(shiftCmd .. "Y", "window.pseudo") == nil)
+assert(command(shiftCmd .. "J", "layout") == "togglesplit")
+assert(command(shiftCmd .. "M", "workspace.toggle_special") == "magic")
+assert(command(shiftCmd .. "U", "window.move").workspace == "special:magic")
+assert(command("SUPER + mouse_down", "focus").workspace == "e+1")
+assert(command("SUPER + mouse_up", "focus").workspace == "e-1")
+assert(command("SUPER + mouse:272", "window.drag") == nil)
+assert(command("SUPER + mouse:273", "window.resize") == nil)
+for _, direction in ipairs({ "left", "right", "up", "down" }) do
+    assert(command("SUPER + " .. direction, "focus").direction == direction)
+end
+for key in pairs(bindings) do
+    assert(not key:find("CTRL") or key == "SUPER + CTRL + SHIFT + M", key)
+end
+assert(not bindings["SUPER + M"])
 
 local function edit(class, key, mods, code)
     window, sent = class and { class = class }, {}
-    local result = bindings["SUPER + " .. key]()
+    local result = bindings[key]()
     if not code then
         assert(result.pass_event and #sent == 0, key)
         return
@@ -72,17 +89,27 @@ local function edit(class, key, mods, code)
     end
 end
 local ghostty, zed = "com.mitchellh.ghostty", "dev.zed.Zed"
-for key, code in pairs({ C = 54, V = 55, X = 53, A = 38, Z = 52, ["SHIFT + Z"] = 52 }) do
+local function check(key, mods, code, terminalMods)
     edit(nil, key)
-    edit("browser", key, key == "SHIFT + Z" and "CTRL SHIFT" or "CTRL", code)
-    local supported = key == "C" or key == "V" or key == "A"
-    edit(ghostty, key, "CTRL SHIFT", supported and code)
+    edit(zed, key)
+    edit("browser", key, mods, code)
+    edit(ghostty, key, terminalMods, terminalMods and code)
 end
-edit(zed, "A", "CTRL", 38)
-for key, code in pairs({ C = 141, V = 143, X = 145, Z = 139, ["SHIFT + Z"] = 137 }) do
-    edit(zed, key, "", code)
+for key, code in pairs({
+    W = 25, T = 28, C = 54, V = 55, X = 53, A = 38, Z = 52,
+    S = 39, N = 57, O = 32, F = 41, L = 46, R = 27, P = 33, J = 44,
+}) do
+    check("SUPER + " .. key, "CTRL", code, key:match("[CVWTA]") and "CTRL SHIFT")
 end
-assert(not bindings["CTRL + C"])
+for key, code in pairs({ T = 28, Z = 52, P = 33 }) do
+    check("SUPER + SHIFT + " .. key, "CTRL SHIFT", code)
+end
+check("ALT + left", "CTRL", 113)
+check("ALT + right", "CTRL", 114)
+for digit = 1, 9 do
+    check("ALT + " .. digit, "CTRL", 9 + digit)
+end
+assert(not bindings["ALT + 0"])
 
 for workspace = 1, 10 do
     local key = workspace % 10

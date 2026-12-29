@@ -11,14 +11,21 @@ let
   bind = key: action: flags: {
     _args = [ key action ] ++ lib.optional (flags != { }) flags;
   };
-  super = key: name: arg: bind "SUPER + ${key}" (dispatch name arg) { };
+  wm = mods: key: name: arg: bind "${mods} + ${key}" (dispatch name arg) { };
+  super = wm "SUPER";
+  shiftCmd = wm "SUPER + SHIFT";
   # XKB keycodes work even when the current layout has no Latin keysyms.
   chord = mods: code: { inherit mods; key = "code:${toString code}"; };
-  edit = key: default: overrides:
+  shortcut = key: default: ghostty:
     let
-      shortcuts = toLua { multiline = false; } ({ inherit default; } // overrides);
+      shortcuts = toLua { multiline = false; } { inherit default ghostty; };
     in
-    bind "SUPER + ${key}" (mkLuaInline "editShortcut(${shortcuts})") { };
+    bind key (mkLuaInline "editShortcut(${shortcuts})") { };
+  edit = key: code: shortcut "SUPER + ${key}" (chord "CTRL" code)
+    (if builtins.elem key [ "C" "V" "W" "T" "A" ] then chord "CTRL SHIFT" code else null);
+  shifted = key: code: shortcut "SUPER + SHIFT + ${key}" (chord "CTRL SHIFT" code) null;
+  # Ghostty and Zed handle Alt+digits natively.
+  tab = digit: shortcut "ALT + ${toString digit}" (chord "CTRL" (9 + digit)) null;
   mouse = button: action: bind "SUPER + mouse:${button}" (dispatch action null) { mouse = true; };
   media = key: command: bind "XF86${key}" (dispatch "exec_cmd" command) { locked = true; };
   repeatKey = key: command: bind "XF86${key}" (dispatch "exec_cmd" command) {
@@ -32,38 +39,51 @@ let
     in
     [
       (super key "focus" { inherit workspace; })
-      (super "SHIFT + ${key}" "window.move" { inherit workspace; })
+      (shiftCmd key "window.move" { inherit workspace; })
     ];
 in
 {
   wayland.windowManager.hyprland.settings.editShortcut._var =
     mkLuaInline (builtins.readFile ../../configs/hyprland/edit-shortcut.lua);
   wayland.windowManager.hyprland.settings.bind = [
-    # Zed shares a window class with its embedded terminal. Use dedicated
-    # editing keys there instead of sending interrupt or suspend signals.
-    (edit "C" (chord "CTRL" 54) { ghostty = chord "CTRL SHIFT" 54; zed = chord "" 141; })
-    (edit "V" (chord "CTRL" 55) { ghostty = chord "CTRL SHIFT" 55; zed = chord "" 143; })
-    (edit "X" (chord "CTRL" 53) { zed = chord "" 145; })
-    (edit "A" (chord "CTRL" 38) { ghostty = chord "CTRL SHIFT" 38; })
-    (edit "Z" (chord "CTRL" 52) { zed = chord "" 139; })
-    (edit "SHIFT + Z" (chord "CTRL SHIFT" 52) { zed = chord "" 137; })
+    (edit "W" 25)
+    (edit "T" 28)
+    (shifted "T" 28)
+    (edit "C" 54)
+    (edit "V" 55)
+    (edit "X" 53)
+    (edit "A" 38)
+    (edit "Z" 52)
+    (shifted "Z" 52)
+    (edit "S" 39)
+    (edit "N" 57)
+    (edit "O" 32)
+    (edit "F" 41)
+    (edit "L" 46)
+    (edit "R" 27)
+    (edit "P" 33)
+    (edit "J" 44)
+    (shifted "P" 33)
+    (shortcut "ALT + left" (chord "CTRL" 113) null)
+    (shortcut "ALT + right" (chord "CTRL" 114) null)
 
     (super "Return" "exec_cmd" config.home.sessionVariables.TERMINAL)
     (super "Q" "window.close" null)
-    (super "SHIFT + Q" "window.kill" null)
-    (super "M" "exec_cmd" "command -v hyprshutdown >/dev/null 2>&1 && hyprshutdown || hyprctl dispatch 'hl.dsp.exit()'")
-    (super "E" "exec_cmd" "dolphin")
-    (super "SHIFT + V" "window.float" { action = "toggle"; })
+    (shiftCmd "Q" "window.kill" null)
+    (super "CTRL + SHIFT + M" "exec_cmd" "command -v hyprshutdown >/dev/null 2>&1 && hyprshutdown || hyprctl dispatch 'hl.dsp.exit()'")
+    (shiftCmd "E" "exec_cmd" "dolphin")
+    (shiftCmd "V" "window.float" { action = "toggle"; })
     (super "space" "exec_cmd" "fuzzel")
-    (super "R" "exec_cmd" "fuzzel")
-    (super "P" "window.pseudo" null)
-    (super "J" "layout" "togglesplit")
+    (shiftCmd "Y" "window.pseudo" null)
+    (shiftCmd "J" "layout" "togglesplit")
   ]
+  # Ctrl+0 resets zoom rather than selecting a tab in browsers.
+  ++ map tab (lib.range 1 9)
   ++ map focus [ "left" "right" "up" "down" ]
   ++ lib.concatMap workspacePair (lib.range 1 10)
   ++ [
-    (super "S" "workspace.toggle_special" "magic")
-    (super "SHIFT + S" "window.move" { workspace = "special:magic"; })
+    (shiftCmd "M" "workspace.toggle_special" "magic")
+    (shiftCmd "U" "window.move" { workspace = "special:magic"; })
     (super "mouse_down" "focus" { workspace = "e+1"; })
     (super "mouse_up" "focus" { workspace = "e-1"; })
     (mouse "272" "window.drag")
