@@ -1,5 +1,6 @@
 {
   imports = [
+    ./session.nix
     ./hyprland
   ];
 }
