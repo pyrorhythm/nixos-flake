@@ -14,7 +14,7 @@ help:
 	  'make diff         Build and compare with the running system' \
 	  'make home-build   Build only your Home Manager generation' \
 	  'make generations  List NixOS generations' \
-	  'SOTA=1            Include the local Sota GUI in a build or switch' \
+	  'SOTA=1            Include the Sota GUI and auto-start its system helper' \
 	  '' \
 	  'make test-switch  Activate now without changing the boot default' \
 	  'make boot         Set the next boot default without activating now' \

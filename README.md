@@ -44,11 +44,16 @@ make home-build SOTA=1
 make build SOTA=1
 ```
 
-When ready to activate, `make switch SOTA=1` includes `sotavpn` and its
-launcher in the user profile. Repeat the flag on future switches; a plain
-`make switch` omits it again. The helper is disabled and there is no VPN
-access until it is configured separately. Do not start a second tunnel
-alongside an active VPN without a routing and recovery plan.
+`make switch SOTA=1` installs `sotavpn` in the user profile and enables
+`sota-connect.service` at boot. The privileged helper can start during the
+switch. Only `pyro` is added to the group that can control the tunnel and
+read its configuration. Log out of the desktop and back in after activation.
+This does not configure VPN auto-connect. Do not connect alongside another
+VPN without a routing and recovery plan.
+
+Repeat the flag on future switches. To remove the integration, disconnect
+Sota first, stop the helper and run `make switch` without the flag. This
+does not erase `/var/lib/sota-connect` or remove unmanaged files in `/usr`.
 
 After publication, replace `inputs.sota-connect.url` with the published
 flake URL at a reviewed commit, update just that lock entry and remove

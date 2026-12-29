@@ -52,8 +52,12 @@ in
       }
     ] ++ nixpkgs.lib.optionals (sota-connect ? nixosModules) [
       sota-connect.nixosModules.default
-      # Use the shared host package set, without enabling the helper.
       ({ config, ... }: {
+        services.sota-connect = {
+          enable = true;
+          autoStart = true;
+          users = [ username ];
+        };
         home-manager.users.${username}.home.packages = [ config.services.sota-connect.package ];
       })
     ];
