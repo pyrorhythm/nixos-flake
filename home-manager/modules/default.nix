@@ -7,6 +7,7 @@
     ./waybar.nix
     ./zed.nix
     ./ghostty.nix
+    ./zsh.nix
     ./agent-skills.nix
     ./pi.nix
   ];
