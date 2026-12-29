@@ -19,42 +19,13 @@
   outputs =
     { aurora, helium, home-manager, machine, ... }:
     let
-      inherit (aurora.inputs) apple-silicon nixpkgs;
-      system = "aarch64-linux";
-      host = nixpkgs.lib.nixosSystem {
-        inherit system;
-        modules = [
-          apple-silicon.nixosModules.default
-          aurora.nixosModules.default
-          aurora.nixosModules.image
-          aurora.nixosModules.installed
-          {
-            nixpkgs.overlays = [
-              apple-silicon.overlays.default
-              aurora.overlays.default
-            ];
-            nix.registry.nixpkgs.flake = nixpkgs.lib.mkDefault nixpkgs;
-            environment.systemPackages = [ helium.packages.${system}.default ];
-          }
-          machine.outPath
-          ./modules
-          home-manager.nixosModules.home-manager
-          {
-            home-manager = {
-              useGlobalPkgs = true;
-              useUserPackages = true;
-              backupFileExtension = "pre-home-manager";
-              users.pyro = import ./home;
-            };
-          }
-        ];
+      workstation = import ./hosts/nixos-navi {
+        inherit aurora helium home-manager machine;
       };
+      inherit (workstation) host;
     in
     {
-      checks.${system} = import ./tests {
-        inherit host;
-        username = "pyro";
-      };
+      checks.${host.pkgs.stdenv.hostPlatform.system} = import ./tests workstation;
 
       nixosConfigurations = {
         aurora = host;
