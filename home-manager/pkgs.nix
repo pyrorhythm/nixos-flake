@@ -16,8 +16,11 @@
     gnupg
     mihomo
     pinentry-tty
+    # Keep the documentation outputs previously selected by NixOS.
     wget
+    wget.info
     jq
+    jq.doc
     unzip
     dpkg
     patchelf
