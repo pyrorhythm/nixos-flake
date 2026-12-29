@@ -1,6 +1,9 @@
 # Before the first switch: nix shell nixpkgs#gnumake -c make help
 HOST := aurora
 HOST_FLAGS := --no-update-lock-file --override-input machine path:/etc/nixos/machine.nix
+ifeq ($(SOTA),1)
+HOST_FLAGS += --override-input sota-connect ./flakes/sota-connect
+endif
 
 .PHONY: help check build diff home-build generations test-switch boot switch rollback
 
@@ -11,6 +14,7 @@ help:
 	  'make diff         Build and compare with the running system' \
 	  'make home-build   Build only your Home Manager generation' \
 	  'make generations  List NixOS generations' \
+	  'SOTA=1            Include the local Sota GUI in a build or switch' \
 	  '' \
 	  'make test-switch  Activate now without changing the boot default' \
 	  'make boot         Set the next boot default without activating now' \

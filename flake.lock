@@ -242,7 +242,8 @@
         "helium": "helium",
         "home-manager": "home-manager",
         "machine": "machine",
-        "sops-nix": "sops-nix"
+        "sops-nix": "sops-nix",
+        "sota-connect": "sota-connect"
       }
     },
     "sops-nix": {
@@ -266,6 +267,17 @@
         "rev": "031cadb3ecf121a36c6808fd920bc7475e4215e7",
         "type": "github"
       }
+    },
+    "sota-connect": {
+      "locked": {
+        "path": "./inputs/without-sota",
+        "type": "path"
+      },
+      "original": {
+        "path": "./inputs/without-sota",
+        "type": "path"
+      },
+      "parent": []
     },
     "systems": {
       "locked": {

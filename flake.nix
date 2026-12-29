@@ -14,6 +14,8 @@
       inputs.nixpkgs.follows = "aurora/nixpkgs";
     };
 
+    sota-connect.url = "path:./inputs/without-sota";
+
     # Replace just this file with the installer module for a host build.
     machine = {
       url = "path:./modules/hardware.nix";
@@ -22,10 +24,10 @@
   };
 
   outputs =
-    { aurora, helium, home-manager, machine, sops-nix, ... }:
+    { aurora, helium, home-manager, machine, sops-nix, sota-connect, ... }:
     let
       workstation = import ./hosts/nixos-navi {
-        inherit aurora helium home-manager machine sops-nix;
+        inherit aurora helium home-manager machine sops-nix sota-connect;
       };
       inherit (workstation) host;
     in

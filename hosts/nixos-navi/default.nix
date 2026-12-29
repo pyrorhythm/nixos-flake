@@ -4,6 +4,7 @@
   home-manager,
   machine,
   sops-nix,
+  sota-connect,
 }:
 
 let
@@ -49,6 +50,12 @@ in
           users.${username} = import ../../home-manager;
         };
       }
+    ] ++ nixpkgs.lib.optionals (sota-connect ? nixosModules) [
+      sota-connect.nixosModules.default
+      # Use the shared host package set, without enabling the helper.
+      ({ config, ... }: {
+        home-manager.users.${username}.home.packages = [ config.services.sota-connect.package ];
+      })
     ];
   };
 }

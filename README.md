@@ -31,5 +31,25 @@ back using the saved original system path instead. Check home files separately:
 restore `~/.config/hypr/hyprland.lua.pre-home-manager` if created and needed,
 and restore the Pi backup if necessary. Rollback does not undo mutable merges.
 
-Sota Connect is packaged independently. The host configuration must work
-without a local checkout of that package.
+## Optional Sota Connect client
+
+The default host needs no Sota checkout. Until the separate flake is
+published, check it out at `flakes/sota-connect` (ignored, not a submodule).
+Use a clean checkout at a trusted commit: the override evaluates local Nix
+code. These commands do not launch the client or activate a system:
+
+```sh
+nix flake check ./flakes/sota-connect --no-update-lock-file
+make home-build SOTA=1
+make build SOTA=1
+```
+
+When ready to activate, `make switch SOTA=1` includes `sotavpn` and its
+launcher in the user profile. Repeat the flag on future switches; a plain
+`make switch` omits it again. The helper is disabled and there is no VPN
+access until it is configured separately. Do not start a second tunnel
+alongside an active VPN without a routing and recovery plan.
+
+After publication, replace `inputs.sota-connect.url` with the published
+flake URL at a reviewed commit, update just that lock entry and remove
+the empty `inputs/without-sota` fallback. Never commit a local checkout URL.
