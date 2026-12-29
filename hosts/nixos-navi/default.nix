@@ -25,7 +25,6 @@ in
           aurora.overlays.default
         ];
         nix.registry.nixpkgs.flake = nixpkgs.lib.mkDefault nixpkgs;
-        environment.systemPackages = [ helium.packages.${system}.default ];
       }
       machine.outPath
       {
@@ -44,6 +43,7 @@ in
           useGlobalPkgs = true;
           useUserPackages = true;
           backupFileExtension = "pre-home-manager";
+          extraSpecialArgs.heliumPackage = helium.packages.${system}.default;
           users.${username} = import ../../home-manager;
         };
       }
