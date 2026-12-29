@@ -35,3 +35,54 @@ window#waybar {
 #clock {
   margin-right: 16px;
 }
+
+/* GTK popups are separate windows from the panel. */
+tooltip,
+menu {
+  font-family: "Source Sans 3", sans-serif;
+  font-size: 14px;
+  font-weight: 500;
+  color: #fafafa;
+  background: rgba(36, 36, 40, 0.96);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  border-radius: 12px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.28);
+  text-shadow: none;
+}
+
+tooltip {
+  padding: 4px 8px;
+  border-radius: 10px;
+}
+
+tooltip label,
+menu menuitem label {
+  color: inherit;
+  text-shadow: none;
+}
+
+menu {
+  padding: 5px;
+}
+
+menu menuitem {
+  padding: 4px 10px;
+  border-radius: 6px;
+  background: transparent;
+  color: #fafafa;
+}
+
+menu menuitem:disabled {
+  color: rgba(255, 255, 255, 0.48);
+}
+
+menu menuitem:hover:not(:disabled) {
+  background: #0867d7;
+  color: white;
+}
+
+menu separator {
+  min-height: 1px;
+  margin: 4px 8px;
+  background: rgba(255, 255, 255, 0.16);
+}
