@@ -25,7 +25,12 @@ in
       .Terminal["super-c"] == "terminal::Copy" and
       .Terminal["super-v"] == "terminal::Paste" and
       .Terminal["super-a"] == "editor::SelectAll" and
-      (all(.[][]; type != "array" or (.[0] | startswith("terminal::Send") | not)))
+      .Editor["alt-i"] == "editor::GoToImplementation" and
+      .Editor["alt-q"] == "editor::Format" and
+      .Pane["alt-z"] == "pane::GoBack" and
+      ."Editor && edit_prediction"["alt-c"] == "editor::AcceptEditPrediction" and
+      .Terminal["shift-enter"] == ["terminal::SendText", "\u001b\r"] and
+      (del(.Terminal["shift-enter"]) | all(.[][]; type != "array" or (.[0] | startswith("terminal::Send") | not)))
     ' ${home.xdg.configFile."zed/keymap.json".source}
     touch "$out"
   '';
