@@ -49,18 +49,12 @@
           }
         ];
       };
-      inherit (host) pkgs;
-      hyprland = host.config.programs.hyprland.package;
-      hyprConfig = host.config.home-manager.users.pyro.xdg.configFile."hypr/hyprland.lua".source;
     in
     {
-      checks.${system}.input = pkgs.runCommandLocal "check-hyprland-input" { } ''
-        export HOME="$TMPDIR" XDG_RUNTIME_DIR="$TMPDIR"
-        ${hyprland}/bin/Hyprland --verify-config --config ${hyprConfig}
-        cd ${./.}
-        ${pkgs.lua}/bin/lua tests/input.lua
-        touch "$out"
-      '';
+      checks.${system} = import ./tests {
+        inherit host;
+        username = "pyro";
+      };
 
       nixosConfigurations = {
         aurora = host;
