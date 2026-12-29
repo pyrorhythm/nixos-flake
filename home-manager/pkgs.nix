@@ -10,6 +10,14 @@
     mako
     wl-clipboard
     heliumPackage
+    telegram-desktop
+    # Include the Exchange plugin and on-demand data services, not the
+    # packaged XDG reminder autostart or a new login keyring.
+    (buildEnv {
+      name = "evolution-desktop";
+      paths = [ evolutionWithPlugins ];
+      pathsToLink = [ "/bin" "/share" ];
+    })
 
     # Utilities
     fastfetch
@@ -27,6 +35,7 @@
     file
 
     # Development and diagnostics
+    dbeaver-bin
     nodejs
     pnpm
     vulkan-tools
