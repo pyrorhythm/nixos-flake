@@ -3,6 +3,11 @@
     "agent-skills": {
       "inputs": {
         "chrome": "chrome",
+        "github-cli": "github-cli",
+        "gpui-kit": "gpui-kit",
+        "gpui-license": "gpui-license",
+        "gpui-test": "gpui-test",
+        "gtk": "gtk",
         "home-manager": [
           "home-manager"
         ],
@@ -11,20 +16,23 @@
           "aurora",
           "nixpkgs"
         ],
-        "pocock": "pocock"
+        "pocock": "pocock",
+        "qt": "qt",
+        "rune-guide": "rune-guide",
+        "rune-license": "rune-license"
       },
       "locked": {
-        "lastModified": 1798579573,
-        "narHash": "sha256-CPSOEUEbbRtfGj8risCVOcWWFIbKKnHCLGMiwCoVVFM=",
+        "lastModified": 1798581720,
+        "narHash": "sha256-h+SbntFwZgWLKQOAz5bkNcB5r08ZQ9QPrbh3Aiw+KkY=",
         "owner": "pyrorhythm",
         "repo": "agent-skills",
-        "rev": "7f77bd713b578217d17ce7070ea332bfc455d5bd",
+        "rev": "2ef9602e7ca3245b796737dac70f0ab7306cc026",
         "type": "github"
       },
       "original": {
         "owner": "pyrorhythm",
         "repo": "agent-skills",
-        "rev": "7f77bd713b578217d17ce7070ea332bfc455d5bd",
+        "rev": "2ef9602e7ca3245b796737dac70f0ab7306cc026",
         "type": "github"
       }
     },
@@ -119,6 +127,81 @@
       "original": {
         "owner": "numtide",
         "repo": "flake-utils",
+        "type": "github"
+      }
+    },
+    "github-cli": {
+      "flake": false,
+      "locked": {
+        "lastModified": 1798468816,
+        "narHash": "sha256-VaPxxhrI+0ZnDnSIxj73PhH7l3kVk9A98gh3kQ2Rwfw=",
+        "owner": "cli",
+        "repo": "cli",
+        "rev": "19a8e684264c8e5c7e89949c0363c4b9b86fbf06",
+        "type": "github"
+      },
+      "original": {
+        "owner": "cli",
+        "repo": "cli",
+        "rev": "19a8e684264c8e5c7e89949c0363c4b9b86fbf06",
+        "type": "github"
+      }
+    },
+    "gpui-kit": {
+      "flake": false,
+      "locked": {
+        "lastModified": 1798553915,
+        "narHash": "sha256-WB720RrOvHIzHhTE52xFK3RRccyS1GHFTyeMDwzTY4A=",
+        "owner": "longbridge",
+        "repo": "gpui-kit",
+        "rev": "66a90c06cde7e21e109f92ed2ffacf0f82731592",
+        "type": "github"
+      },
+      "original": {
+        "owner": "longbridge",
+        "repo": "gpui-kit",
+        "rev": "66a90c06cde7e21e109f92ed2ffacf0f82731592",
+        "type": "github"
+      }
+    },
+    "gpui-license": {
+      "flake": false,
+      "locked": {
+        "narHash": "sha256-nVzJUp8b3aqSFAbhv7QId8V6PE9lV+4eFRHTwu7l7Bg=",
+        "type": "file",
+        "url": "https://raw.githubusercontent.com/zed-industries/gpui/8033604e6b36262fd4548998ff5d0091d824ff37/LICENSE-APACHE"
+      },
+      "original": {
+        "type": "file",
+        "url": "https://raw.githubusercontent.com/zed-industries/gpui/8033604e6b36262fd4548998ff5d0091d824ff37/LICENSE-APACHE"
+      }
+    },
+    "gpui-test": {
+      "flake": false,
+      "locked": {
+        "narHash": "sha256-Hw+L90g5Sr+PLv1oiv9F+NXPwEmUiPO+lolbh/2WUEU=",
+        "type": "file",
+        "url": "https://raw.githubusercontent.com/zed-industries/gpui/8033604e6b36262fd4548998ff5d0091d824ff37/.agents/skills/gpui-test/SKILL.md"
+      },
+      "original": {
+        "type": "file",
+        "url": "https://raw.githubusercontent.com/zed-industries/gpui/8033604e6b36262fd4548998ff5d0091d824ff37/.agents/skills/gpui-test/SKILL.md"
+      }
+    },
+    "gtk": {
+      "flake": false,
+      "locked": {
+        "lastModified": 1798563327,
+        "narHash": "sha256-eIjXza7zpwSJNX9+p8zeDxb1nW4zPeOqAtV2Pi7+Nmc=",
+        "owner": "Spacecraft-Software",
+        "repo": "Construct",
+        "rev": "6c6920f53ca47f650511418a33aabc7de21dbeab",
+        "type": "github"
+      },
+      "original": {
+        "owner": "Spacecraft-Software",
+        "repo": "Construct",
+        "rev": "6c6920f53ca47f650511418a33aabc7de21dbeab",
         "type": "github"
       }
     },
@@ -315,6 +398,23 @@
         "type": "github"
       }
     },
+    "qt": {
+      "flake": false,
+      "locked": {
+        "lastModified": 1796125171,
+        "narHash": "sha256-FJkeSVWCAhJvJjnwDCNUoS5tUSK9XTzyN4q2tTt068g=",
+        "owner": "TheQtCompanyRnD",
+        "repo": "agent-skills",
+        "rev": "6b14b705c2cda548cf7d40d0473320ffea5bb642",
+        "type": "github"
+      },
+      "original": {
+        "owner": "TheQtCompanyRnD",
+        "repo": "agent-skills",
+        "rev": "6b14b705c2cda548cf7d40d0473320ffea5bb642",
+        "type": "github"
+      }
+    },
     "root": {
       "inputs": {
         "agent-skills": "agent-skills",
@@ -324,6 +424,30 @@
         "machine": "machine",
         "sops-nix": "sops-nix",
         "sota-connect": "sota-connect"
+      }
+    },
+    "rune-guide": {
+      "flake": false,
+      "locked": {
+        "narHash": "sha256-3hJhPjGFEu1Gl62fCTtwxNQQTs9hOXIfGxSt9+G/bA8=",
+        "type": "file",
+        "url": "https://raw.githubusercontent.com/anomalyco/rune/a0fe85fd88fafac697e5b502072a240e8b04ac69/skills/rune/SKILL.md"
+      },
+      "original": {
+        "type": "file",
+        "url": "https://raw.githubusercontent.com/anomalyco/rune/a0fe85fd88fafac697e5b502072a240e8b04ac69/skills/rune/SKILL.md"
+      }
+    },
+    "rune-license": {
+      "flake": false,
+      "locked": {
+        "narHash": "sha256-igSH2jvpHbhbrZRlOm04s2PPjnFKEormdl7niz34Dss=",
+        "type": "file",
+        "url": "https://raw.githubusercontent.com/anomalyco/rune/a0fe85fd88fafac697e5b502072a240e8b04ac69/LICENSE"
+      },
+      "original": {
+        "type": "file",
+        "url": "https://raw.githubusercontent.com/anomalyco/rune/a0fe85fd88fafac697e5b502072a240e8b04ac69/LICENSE"
       }
     },
     "sops-nix": {

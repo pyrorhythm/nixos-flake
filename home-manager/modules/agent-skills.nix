@@ -18,7 +18,8 @@
       "nixos"
       "conventional-commits"
       "git-worktrees"
-      "rust-native-desktop"
+      "github-interaction"
+      "native-app-development"
     ];
   };
 }
