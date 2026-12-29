@@ -47,20 +47,38 @@ assert(loadfile(configPath, "t", { hl = mock, next = next }))()
 assert(input.kb_layout == "us,ru" and input.kb_variant == "," and input.kb_options == "")
 assert(env.TERMINAL == "ghostty" and env.NIXOS_OZONE_WL == "1")
 local function command(key, name)
-    local action = assert(bindings["SUPER + " .. key], key)
+    local action = assert(bindings[key], key)
     assert(action.name == "dsp." .. name, key)
     return action.args[1]
 end
-assert(command("Return", "exec_cmd") == env.TERMINAL)
-assert(command("space", "exec_cmd") == "fuzzel")
-assert(command("R", "exec_cmd") == "fuzzel")
-assert(command("Q", "window.close") == nil)
-assert(command("SHIFT + Q", "window.kill") == nil)
-assert(command("SHIFT + V", "window.float").action == "toggle")
+assert(command("SUPER + Return", "exec_cmd") == env.TERMINAL)
+assert(command("SUPER + space", "exec_cmd") == "fuzzel")
+assert(command("SUPER + Q", "window.close") == nil)
+local rare = "CTRL + SUPER + "
+assert(command(rare .. "SHIFT + Q", "window.kill") == nil)
+assert(command(rare .. "SHIFT + M", "exec_cmd"):find("hyprshutdown"))
+assert(command(rare .. "SHIFT + V", "window.float").action == "toggle")
+assert(command(rare .. "R", "exec_cmd") == "fuzzel")
+assert(command(rare .. "E", "exec_cmd") == "dolphin")
+assert(command(rare .. "P", "window.pseudo") == nil)
+assert(command(rare .. "J", "layout") == "togglesplit")
+assert(command(rare .. "S", "workspace.toggle_special") == "magic")
+assert(command(rare .. "SHIFT + S", "window.move").workspace == "special:magic")
+assert(command(rare .. "mouse_down", "focus").workspace == "e+1")
+assert(command(rare .. "mouse_up", "focus").workspace == "e-1")
+assert(command("CTRL + mouse:272", "window.drag") == nil)
+assert(command("CTRL + mouse:273", "window.resize") == nil)
+for _, direction in ipairs({ "left", "right", "up", "down" }) do
+    assert(command("CTRL + " .. direction, "focus").direction == direction)
+end
+for key in pairs(bindings) do
+    assert(not key:match("^CTRL %+ %u$") and not key:match("^CTRL %+ mouse_"), key)
+end
+assert(not bindings["SUPER + M"] and not bindings["SUPER + SHIFT + Q"])
 
 local function edit(class, key, mods, code)
     window, sent = class and { class = class }, {}
-    local result = bindings["SUPER + " .. key]()
+    local result = bindings[key]()
     if not code then
         assert(result.pass_event and #sent == 0, key)
         return
@@ -72,21 +90,33 @@ local function edit(class, key, mods, code)
     end
 end
 local ghostty, zed = "com.mitchellh.ghostty", "dev.zed.Zed"
-for key, code in pairs({ C = 54, V = 55, X = 53, A = 38, Z = 52, ["SHIFT + Z"] = 52 }) do
+local function check(key, mods, code, terminalMods)
     edit(nil, key)
-    edit("browser", key, key == "SHIFT + Z" and "CTRL SHIFT" or "CTRL", code)
-    local supported = key == "C" or key == "V" or key == "A"
-    edit(ghostty, key, "CTRL SHIFT", supported and code)
+    edit(zed, key)
+    edit("browser", key, mods, code)
+    edit(ghostty, key, terminalMods, terminalMods and code)
 end
-edit(zed, "A", "CTRL", 38)
-for key, code in pairs({ C = 141, V = 143, X = 145, Z = 139, ["SHIFT + Z"] = 137 }) do
-    edit(zed, key, "", code)
+for key, code in pairs({
+    W = 25, T = 28, C = 54, V = 55, X = 53, A = 38, Z = 52,
+    S = 39, N = 57, O = 32, F = 41, L = 46, R = 27, P = 33, J = 44,
+}) do
+    check("SUPER + " .. key, "CTRL", code, key:match("[CVWTA]") and "CTRL SHIFT")
 end
-assert(not bindings["CTRL + C"])
+for key, code in pairs({ T = 28, Z = 52, P = 33 }) do
+    check("SUPER + SHIFT + " .. key, "CTRL SHIFT", code)
+end
+check("SUPER + left", "", 110)
+check("SUPER + right", "", 115)
+check("ALT + left", "CTRL", 113)
+check("ALT + right", "CTRL", 114)
+for digit = 1, 9 do
+    check("SUPER + " .. digit, "CTRL", 9 + digit, "ALT")
+end
+assert(not bindings["SUPER + 0"])
 
 for workspace = 1, 10 do
     local key = workspace % 10
-    local focus = bindings["SUPER + " .. key]
+    local focus = bindings["CTRL + " .. key]
     local move = bindings["SUPER + SHIFT + " .. key]
     assert(focus.name == "dsp.focus" and focus.args[1].workspace == workspace)
     assert(move.name == "dsp.window.move" and move.args[1].workspace == workspace)
