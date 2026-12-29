@@ -1,5 +1,8 @@
 {
-  imports = [ ./system/bootstrap.nix ];
+  imports = [
+    ./system/bootstrap.nix
+    ./system/locales.nix
+  ];
 
   networking.hostName = "nixos-navi";
 
