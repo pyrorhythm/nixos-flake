@@ -1,6 +1,5 @@
 # NixOS workstation
 
-Work in English. Use ASCII for agent instructions and commit messages.
 Check the repository, pinned sources and running host rather than guessing.
 
 ## Ownership
