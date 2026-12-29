@@ -3,6 +3,7 @@ local configPath = assert(arg[1], "expected the generated hyprland.lua path")
 local fn, shift, f1, volume = 472, 50, 67, 123
 local handler, switches, layout = nil, 0, 0
 local input, bindings, env = nil, {}, {}
+local window, sent
 local function ignore() end
 local function dispatcher(name)
     return setmetatable({}, {
@@ -14,6 +15,12 @@ local mock = {
     monitor = ignore, curve = ignore, animation = ignore, gesture = ignore,
     device = ignore, window_rule = ignore,
     dsp = dispatcher("dsp"),
+    get_active_window = function() return window end,
+    dispatch = function(action)
+        assert(action.name == "dsp.send_key_state")
+        table.insert(sent, action.args[1])
+        return { ok = true }
+    end,
     bind = function(key, action)
         assert(not bindings[key], "duplicate binding: " .. key)
         bindings[key] = action
@@ -50,6 +57,32 @@ assert(command("R", "exec_cmd") == "fuzzel")
 assert(command("Q", "window.close") == nil)
 assert(command("SHIFT + Q", "window.kill") == nil)
 assert(command("SHIFT + V", "window.float").action == "toggle")
+
+local function edit(class, key, mods, code)
+    window, sent = class and { class = class }, {}
+    local result = bindings["SUPER + " .. key]()
+    if not code then
+        assert(result.pass_event and #sent == 0, key)
+        return
+    end
+    assert(result.ok and #sent == 2, key)
+    assert(sent[1].state == "down" and sent[2].state == "up", key)
+    for _, event in ipairs(sent) do
+        assert(event.mods == mods and event.key == "code:" .. code, key)
+    end
+end
+local ghostty, zed = "com.mitchellh.ghostty", "dev.zed.Zed"
+for key, code in pairs({ C = 54, V = 55, X = 53, A = 38, Z = 52, ["SHIFT + Z"] = 52 }) do
+    edit(nil, key)
+    edit("browser", key, key == "SHIFT + Z" and "CTRL SHIFT" or "CTRL", code)
+    local supported = key == "C" or key == "V" or key == "A"
+    edit(ghostty, key, "CTRL SHIFT", supported and code)
+end
+edit(zed, "A", "CTRL", 38)
+for key, code in pairs({ C = 141, V = 143, X = 145, Z = 139, ["SHIFT + Z"] = 137 }) do
+    edit(zed, key, "", code)
+end
+assert(not bindings["CTRL + C"])
 
 for workspace = 1, 10 do
     local key = workspace % 10

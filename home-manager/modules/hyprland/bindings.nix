@@ -12,6 +12,13 @@ let
     _args = [ key action ] ++ lib.optional (flags != { }) flags;
   };
   super = key: name: arg: bind "SUPER + ${key}" (dispatch name arg) { };
+  # XKB keycodes work even when the current layout has no Latin keysyms.
+  chord = mods: code: { inherit mods; key = "code:${toString code}"; };
+  edit = key: default: overrides:
+    let
+      shortcuts = toLua { multiline = false; } ({ inherit default; } // overrides);
+    in
+    bind "SUPER + ${key}" (mkLuaInline "editShortcut(${shortcuts})") { };
   mouse = button: action: bind "SUPER + mouse:${button}" (dispatch action null) { mouse = true; };
   media = key: command: bind "XF86${key}" (dispatch "exec_cmd" command) { locked = true; };
   repeatKey = key: command: bind "XF86${key}" (dispatch "exec_cmd" command) {
@@ -29,7 +36,18 @@ let
     ];
 in
 {
+  wayland.windowManager.hyprland.settings.editShortcut._var =
+    mkLuaInline (builtins.readFile ../../configs/hyprland/edit-shortcut.lua);
   wayland.windowManager.hyprland.settings.bind = [
+    # Zed shares a window class with its embedded terminal. Use dedicated
+    # editing keys there instead of sending interrupt or suspend signals.
+    (edit "C" (chord "CTRL" 54) { ghostty = chord "CTRL SHIFT" 54; zed = chord "" 141; })
+    (edit "V" (chord "CTRL" 55) { ghostty = chord "CTRL SHIFT" 55; zed = chord "" 143; })
+    (edit "X" (chord "CTRL" 53) { zed = chord "" 145; })
+    (edit "A" (chord "CTRL" 38) { ghostty = chord "CTRL SHIFT" 38; })
+    (edit "Z" (chord "CTRL" 52) { zed = chord "" 139; })
+    (edit "SHIFT + Z" (chord "CTRL SHIFT" 52) { zed = chord "" 137; })
+
     (super "Return" "exec_cmd" config.home.sessionVariables.TERMINAL)
     (super "Q" "window.close" null)
     (super "SHIFT + Q" "window.kill" null)
