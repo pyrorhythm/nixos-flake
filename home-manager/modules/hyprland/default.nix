@@ -10,6 +10,6 @@ in
     substitute ${base} "$out" \
       --replace-fail 'local terminal    = "kitty"' 'local terminal    = "ghostty"' \
       --replace-fail 'local menu        = "hyprlauncher"' 'local menu = "fuzzel"'
-    printf '\n%s\n' 'dofile("${./input.lua}")(hl, 250)' >> "$out"
+    printf '\n%s\n' 'dofile("${builtins.path { path = ../../configs/hyprland/fn-tap.lua; name = "input.lua"; }}")(hl, 250)' >> "$out"
   '';
 }

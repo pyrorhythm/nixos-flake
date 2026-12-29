@@ -1,5 +1,5 @@
 -- Run from the repository root with Lua; never connect to the live compositor.
-local configure = dofile("home/modules/hyprland/input.lua")
+local configure = dofile("home-manager/configs/hyprland/fn-tap.lua")
 local fn, shift, f1, volume = 472, 50, 67, 123
 local handler, switches, layout = nil, 0, 0
 local mock = {

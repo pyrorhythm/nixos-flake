@@ -44,7 +44,7 @@ in
           useGlobalPkgs = true;
           useUserPackages = true;
           backupFileExtension = "pre-home-manager";
-          users.${username} = import ../../home;
+          users.${username} = import ../../home-manager;
         };
       }
     ];
