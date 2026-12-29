@@ -24,7 +24,6 @@
     file
 
     # Development and diagnostics
-    pi-coding-agent
     nodejs
     pnpm
     vulkan-tools
