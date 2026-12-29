@@ -5,7 +5,6 @@
     ./fonts.nix
     ./hyprland
     ./waybar.nix
-    ./zed.nix
     ./pi.nix
   ];
 }

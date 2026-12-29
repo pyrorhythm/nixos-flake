@@ -11,34 +11,27 @@ let
   bind = key: action: flags: {
     _args = [ key action ] ++ lib.optional (flags != { }) flags;
   };
-  wm = mods: key: name: arg: bind "${mods} + ${key}" (dispatch name arg) { };
-  super = wm "SUPER";
-  ctrl = wm "CTRL";
-  rare = wm "CTRL + SUPER";
+  super = key: name: arg: bind "SUPER + ${key}" (dispatch name arg) { };
   # XKB keycodes work even when the current layout has no Latin keysyms.
   chord = mods: code: { inherit mods; key = "code:${toString code}"; };
-  shortcut = key: default: ghostty:
+  edit = key: default: overrides:
     let
-      shortcuts = toLua { multiline = false; } { inherit default ghostty; };
+      shortcuts = toLua { multiline = false; } ({ inherit default; } // overrides);
     in
-    bind key (mkLuaInline "editShortcut(${shortcuts})") { };
-  edit = key: code: shortcut "SUPER + ${key}" (chord "CTRL" code)
-    (if builtins.elem key [ "C" "V" "W" "T" "A" ] then chord "CTRL SHIFT" code else null);
-  shifted = key: code: shortcut "SUPER + SHIFT + ${key}" (chord "CTRL SHIFT" code) null;
-  tab = digit: shortcut "SUPER + ${toString digit}" (chord "CTRL" (9 + digit)) (chord "ALT" (9 + digit));
-  mouse = button: action: bind "CTRL + mouse:${button}" (dispatch action null) { mouse = true; };
+    bind "SUPER + ${key}" (mkLuaInline "editShortcut(${shortcuts})") { };
+  mouse = button: action: bind "SUPER + mouse:${button}" (dispatch action null) { mouse = true; };
   media = key: command: bind "XF86${key}" (dispatch "exec_cmd" command) { locked = true; };
   repeatKey = key: command: bind "XF86${key}" (dispatch "exec_cmd" command) {
     locked = true;
     repeating = true;
   };
-  focus = direction: ctrl direction "focus" { inherit direction; };
+  focus = direction: super direction "focus" { inherit direction; };
   workspacePair = workspace:
     let
       key = if workspace == 10 then "0" else toString workspace;
     in
     [
-      (ctrl key "focus" { inherit workspace; })
+      (super key "focus" { inherit workspace; })
       (super "SHIFT + ${key}" "window.move" { inherit workspace; })
     ];
 in
@@ -46,49 +39,33 @@ in
   wayland.windowManager.hyprland.settings.editShortcut._var =
     mkLuaInline (builtins.readFile ../../configs/hyprland/edit-shortcut.lua);
   wayland.windowManager.hyprland.settings.bind = [
-    (edit "W" 25)
-    (edit "T" 28)
-    (shifted "T" 28)
-    (edit "C" 54)
-    (edit "V" 55)
-    (edit "X" 53)
-    (edit "A" 38)
-    (edit "Z" 52)
-    (shifted "Z" 52)
-    (edit "S" 39)
-    (edit "N" 57)
-    (edit "O" 32)
-    (edit "F" 41)
-    (edit "L" 46)
-    (edit "R" 27)
-    (edit "P" 33)
-    (edit "J" 44)
-    (shifted "P" 33)
-    (shortcut "SUPER + left" (chord "" 110) null)
-    (shortcut "SUPER + right" (chord "" 115) null)
-    (shortcut "ALT + left" (chord "CTRL" 113) null)
-    (shortcut "ALT + right" (chord "CTRL" 114) null)
+    # Zed shares a window class with its embedded terminal. Use dedicated
+    # editing keys there instead of sending interrupt or suspend signals.
+    (edit "C" (chord "CTRL" 54) { ghostty = chord "CTRL SHIFT" 54; zed = chord "" 141; })
+    (edit "V" (chord "CTRL" 55) { ghostty = chord "CTRL SHIFT" 55; zed = chord "" 143; })
+    (edit "X" (chord "CTRL" 53) { zed = chord "" 145; })
+    (edit "A" (chord "CTRL" 38) { ghostty = chord "CTRL SHIFT" 38; })
+    (edit "Z" (chord "CTRL" 52) { zed = chord "" 139; })
+    (edit "SHIFT + Z" (chord "CTRL SHIFT" 52) { zed = chord "" 137; })
 
     (super "Return" "exec_cmd" config.home.sessionVariables.TERMINAL)
     (super "Q" "window.close" null)
-    (rare "SHIFT + Q" "window.kill" null)
-    (rare "SHIFT + M" "exec_cmd" "command -v hyprshutdown >/dev/null 2>&1 && hyprshutdown || hyprctl dispatch 'hl.dsp.exit()'")
-    (rare "E" "exec_cmd" "dolphin")
-    (rare "SHIFT + V" "window.float" { action = "toggle"; })
+    (super "SHIFT + Q" "window.kill" null)
+    (super "M" "exec_cmd" "command -v hyprshutdown >/dev/null 2>&1 && hyprshutdown || hyprctl dispatch 'hl.dsp.exit()'")
+    (super "E" "exec_cmd" "dolphin")
+    (super "SHIFT + V" "window.float" { action = "toggle"; })
     (super "space" "exec_cmd" "fuzzel")
-    (rare "R" "exec_cmd" "fuzzel")
-    (rare "P" "window.pseudo" null)
-    (rare "J" "layout" "togglesplit")
+    (super "R" "exec_cmd" "fuzzel")
+    (super "P" "window.pseudo" null)
+    (super "J" "layout" "togglesplit")
   ]
-  # Ctrl+0 resets zoom rather than selecting a tab in browsers.
-  ++ map tab (lib.range 1 9)
   ++ map focus [ "left" "right" "up" "down" ]
   ++ lib.concatMap workspacePair (lib.range 1 10)
   ++ [
-    (rare "S" "workspace.toggle_special" "magic")
-    (rare "SHIFT + S" "window.move" { workspace = "special:magic"; })
-    (rare "mouse_down" "focus" { workspace = "e+1"; })
-    (rare "mouse_up" "focus" { workspace = "e-1"; })
+    (super "S" "workspace.toggle_special" "magic")
+    (super "SHIFT + S" "window.move" { workspace = "special:magic"; })
+    (super "mouse_down" "focus" { workspace = "e+1"; })
+    (super "mouse_up" "focus" { workspace = "e-1"; })
     (mouse "272" "window.drag")
     (mouse "273" "window.resize")
 

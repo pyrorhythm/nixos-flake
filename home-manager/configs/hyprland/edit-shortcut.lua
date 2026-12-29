@@ -1,15 +1,14 @@
 function(shortcuts)
     return function()
         local window = hl.get_active_window()
-        -- Only Zed can distinguish its editor from its embedded terminal.
-        if not window or window.class == "dev.zed.Zed" then
-            return { pass_event = true }
-        end
+        if not window then return { pass_event = true } end
 
         local shortcut = shortcuts.default
         if window.class == "com.mitchellh.ghostty" then
             -- Never send terminal control sequences for unsupported edits.
             shortcut = shortcuts.ghostty
+        elseif window.class == "dev.zed.Zed" then
+            shortcut = shortcuts.zed or shortcut
         end
         if not shortcut then return { pass_event = true } end
 
