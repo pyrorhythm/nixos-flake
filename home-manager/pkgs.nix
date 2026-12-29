@@ -40,5 +40,6 @@
     pnpm
     vulkan-tools
     mesa-demos
+    gh
   ];
 }
