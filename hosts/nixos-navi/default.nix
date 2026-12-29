@@ -3,6 +3,7 @@
   helium,
   home-manager,
   machine,
+  sops-nix,
 }:
 
 let
@@ -36,6 +37,7 @@ in
           hashedPasswordFile = "/var/lib/aurora/owner-password.hash";
         };
       }
+      sops-nix.nixosModules.sops
       ../../modules
       home-manager.nixosModules.home-manager
       {

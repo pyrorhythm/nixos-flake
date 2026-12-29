@@ -9,6 +9,11 @@
       inputs.nixpkgs.follows = "aurora/nixpkgs";
     };
 
+    sops-nix = {
+      url = "github:Mic92/sops-nix/031cadb3ecf121a36c6808fd920bc7475e4215e7";
+      inputs.nixpkgs.follows = "aurora/nixpkgs";
+    };
+
     # Replace just this file with the installer module for a host build.
     machine = {
       url = "path:./modules/hardware.nix";
@@ -17,10 +22,10 @@
   };
 
   outputs =
-    { aurora, helium, home-manager, machine, ... }:
+    { aurora, helium, home-manager, machine, sops-nix, ... }:
     let
       workstation = import ./hosts/nixos-navi {
-        inherit aurora helium home-manager machine;
+        inherit aurora helium home-manager machine sops-nix;
       };
       inherit (workstation) host;
     in
