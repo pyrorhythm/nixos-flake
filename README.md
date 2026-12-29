@@ -33,12 +33,12 @@ and restore the Pi backup if necessary. Rollback does not undo mutable merges.
 
 ## Optional Sota Connect client
 
-The default host needs no Sota checkout. Until the separate flake is
-published, check it out at `flakes/sota-connect` (ignored, not a submodule).
-Use a clean checkout at a trusted commit: the override evaluates local Nix
-code. These commands do not launch the client or activate a system:
+The default host needs no Sota checkout. To work on the published flake,
+initialize its Git submodule. Use a trusted checkout: the override evaluates
+local Nix code. These commands do not launch the client or activate a system:
 
 ```sh
+git submodule update --init -- flakes/sota-connect
 nix flake check ./flakes/sota-connect --no-update-lock-file
 make home-build SOTA=1
 make build SOTA=1
@@ -55,6 +55,6 @@ Repeat the flag on future switches. To remove the integration, disconnect
 Sota first, stop the helper and run `make switch` without the flag. This
 does not erase `/var/lib/sota-connect` or remove unmanaged files in `/usr`.
 
-After publication, replace `inputs.sota-connect.url` with the published
-flake URL at a reviewed commit, update just that lock entry and remove
-the empty `inputs/without-sota` fallback. Never commit a local checkout URL.
+Each published flake needs its own Git submodule at `flakes/<input-name>`.
+Commit and publish child changes before updating the parent gitlink. Never
+commit a local checkout URL.
