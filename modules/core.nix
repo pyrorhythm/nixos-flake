@@ -1,4 +1,8 @@
+{ pkgs, ... }:
+
 {
+  environment.systemPackages = [ pkgs.gnumake ];
+
   nix.settings = {
     experimental-features = [
       "nix-command"
