@@ -1,15 +1,32 @@
-{ osConfig, pkgs, ... }:
-
-let
-  # The installed configuration is the pinned example with two app changes.
-  base = "${osConfig.programs.hyprland.package}/share/hypr/hyprland.lua";
-in
 {
-  # The compositor resolves Home Manager symlinks before searching for Lua modules.
-  xdg.configFile."hypr/hyprland.lua".source = pkgs.runCommandLocal "hyprland.lua" { } ''
-    substitute ${base} "$out" \
-      --replace-fail 'local terminal    = "kitty"' 'local terminal    = "ghostty"' \
-      --replace-fail 'local menu        = "hyprlauncher"' 'local menu = "fuzzel"'
-    printf '\n%s\n' 'dofile("${builtins.path { path = ../../configs/hyprland/fn-tap.lua; name = "input.lua"; }}")(hl, 250)' >> "$out"
-  '';
+  imports = [
+    ./monitors.nix
+    ./appearance.nix
+    ./animations.nix
+    ./input.nix
+    ./bindings.nix
+    ./rules.nix
+  ];
+
+  wayland.windowManager.hyprland = {
+    enable = true;
+    configType = "lua";
+    # NixOS provides the compositor, portal and session integration.
+    package = null;
+    portalPackage = null;
+    systemd.enable = false;
+
+    # Define curves before their animations and register the input observer last.
+    importantPrefixes = [
+      "monitor"
+      "env"
+      "config"
+      "curve"
+      "animation"
+      "gesture"
+      "device"
+      "bind"
+      "window_rule"
+    ];
+  };
 }

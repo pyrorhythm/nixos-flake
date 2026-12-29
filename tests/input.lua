@@ -1,11 +1,30 @@
--- Run from the repository root with Lua; never connect to the live compositor.
-local configure = dofile("home-manager/configs/hyprland/fn-tap.lua")
+-- Exercise the generated configuration, with no compositor or shell access.
+local configPath = assert(arg[1], "expected the generated hyprland.lua path")
 local fn, shift, f1, volume = 472, 50, 67, 123
 local handler, switches, layout = nil, 0, 0
+local input, bindings, env = nil, {}, {}
+local function ignore() end
+local function dispatcher(name)
+    return setmetatable({}, {
+        __index = function(_, key) return dispatcher(name .. "." .. key) end,
+        __call = function(_, ...) return { name = name, args = table.pack(...) } end,
+    })
+end
 local mock = {
+    monitor = ignore, curve = ignore, animation = ignore, gesture = ignore,
+    device = ignore, window_rule = ignore,
+    dsp = dispatcher("dsp"),
+    bind = function(key, action)
+        assert(not bindings[key], "duplicate binding: " .. key)
+        bindings[key] = action
+    end,
+    env = function(key, value)
+        assert(not env[key], "duplicate environment variable: " .. key)
+        env[key] = value
+    end,
     config = function(settings)
-        assert(settings.input.kb_layout == "us,ru" and settings.input.kb_variant == ",")
-        assert(settings.input.kb_options == nil, "preserve existing XKB options")
+        assert(not input and settings.input)
+        input = settings.input
     end,
     on = function(event, callback)
         assert(event == "input.keyboard.key" and not handler)
@@ -17,8 +36,18 @@ local mock = {
     end,
 }
 
-assert(not pcall(configure, mock), "no implicit tap duration")
-configure(mock, 250) -- Fixture value only.
+assert(loadfile(configPath, "t", { hl = mock, next = next }))()
+assert(input.kb_layout == "us,ru" and input.kb_variant == "," and input.kb_options == "")
+assert(env.TERMINAL == "ghostty" and env.NIXOS_OZONE_WL == "1")
+assert(bindings["SUPER + Q"].args[1] == env.TERMINAL)
+for workspace = 1, 10 do
+    local key = workspace % 10
+    local focus = bindings["SUPER + " .. key]
+    local move = bindings["SUPER + SHIFT + " .. key]
+    assert(focus.name == "dsp.focus" and focus.args[1].workspace == workspace)
+    assert(move.name == "dsp.window.move" and move.args[1].workspace == workspace)
+end
+
 local function key(code, time, state)
     assert(handler(code, time, state) == nil, "must not consume input")
 end
@@ -53,4 +82,7 @@ assert(switches == 1, "repeated press")
 key(fn, 0xfffffff0, 1)
 key(fn, 30, 0)
 assert(switches == 2 and layout == 0, "timestamp wrap and return to US")
+key(fn, 100, 1)
+key(fn, 349, 0)
+assert(switches == 3, "tap below the limit")
 print("US/RU input: synthetic key sequences passed")

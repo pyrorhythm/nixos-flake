@@ -10,8 +10,7 @@ in
   input = pkgs.runCommandLocal "check-hyprland-input" { } ''
     export HOME="$TMPDIR" XDG_RUNTIME_DIR="$TMPDIR"
     ${hyprland}/bin/Hyprland --verify-config --config ${hyprConfig}
-    cd ${../.}
-    ${pkgs.lua}/bin/lua tests/input.lua
+    ${pkgs.lua}/bin/lua ${./input.lua} ${hyprConfig}
     touch "$out"
   '';
 }
