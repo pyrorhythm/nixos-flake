@@ -30,11 +30,13 @@ let
 in
 {
   wayland.windowManager.hyprland.settings.bind = [
-    (super "Q" "exec_cmd" config.home.sessionVariables.TERMINAL)
-    (super "C" "window.close" null)
+    (super "Return" "exec_cmd" config.home.sessionVariables.TERMINAL)
+    (super "Q" "window.close" null)
+    (super "SHIFT + Q" "window.kill" null)
     (super "M" "exec_cmd" "command -v hyprshutdown >/dev/null 2>&1 && hyprshutdown || hyprctl dispatch 'hl.dsp.exit()'")
     (super "E" "exec_cmd" "dolphin")
-    (super "V" "window.float" { action = "toggle"; })
+    (super "SHIFT + V" "window.float" { action = "toggle"; })
+    (super "space" "exec_cmd" "fuzzel")
     (super "R" "exec_cmd" "fuzzel")
     (super "P" "window.pseudo" null)
     (super "J" "layout" "togglesplit")

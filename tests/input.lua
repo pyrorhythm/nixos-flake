@@ -39,7 +39,18 @@ local mock = {
 assert(loadfile(configPath, "t", { hl = mock, next = next }))()
 assert(input.kb_layout == "us,ru" and input.kb_variant == "," and input.kb_options == "")
 assert(env.TERMINAL == "ghostty" and env.NIXOS_OZONE_WL == "1")
-assert(bindings["SUPER + Q"].args[1] == env.TERMINAL)
+local function command(key, name)
+    local action = assert(bindings["SUPER + " .. key], key)
+    assert(action.name == "dsp." .. name, key)
+    return action.args[1]
+end
+assert(command("Return", "exec_cmd") == env.TERMINAL)
+assert(command("space", "exec_cmd") == "fuzzel")
+assert(command("R", "exec_cmd") == "fuzzel")
+assert(command("Q", "window.close") == nil)
+assert(command("SHIFT + Q", "window.kill") == nil)
+assert(command("SHIFT + V", "window.float").action == "toggle")
+
 for workspace = 1, 10 do
     local key = workspace % 10
     local focus = bindings["SUPER + " .. key]
