@@ -45,6 +45,7 @@ local mock = {
 
 assert(loadfile(configPath, "t", { hl = mock, next = next }))()
 assert(input.kb_layout == "us,ru" and input.kb_variant == "," and input.kb_options == "")
+assert(input.touchpad.clickfinger_behavior == true)
 assert(env.TERMINAL == "ghostty" and env.NIXOS_OZONE_WL == "1")
 local function command(key, name)
     local action = assert(bindings[key], key)

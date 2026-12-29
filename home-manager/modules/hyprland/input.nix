@@ -10,7 +10,10 @@
         kb_rules = "";
         follow_mouse = 1;
         sensitivity = 0;
-        touchpad.natural_scroll = false;
+        touchpad = {
+          natural_scroll = false;
+          clickfinger_behavior = true;
+        };
       };
       gesture = {
         fingers = 3;
