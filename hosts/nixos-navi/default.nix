@@ -1,4 +1,5 @@
 {
+  agent-skills,
   aurora,
   helium,
   home-manager,
@@ -43,6 +44,7 @@ in
       home-manager.nixosModules.home-manager
       {
         home-manager = {
+          sharedModules = [ agent-skills.homeManagerModules.default ];
           useGlobalPkgs = true;
           useUserPackages = true;
           backupFileExtension = "pre-home-manager";

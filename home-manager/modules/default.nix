@@ -6,6 +6,7 @@
     ./hyprland
     ./waybar.nix
     ./zed.nix
+    ./agent-skills.nix
     ./pi.nix
   ];
 }

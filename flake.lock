@@ -1,5 +1,33 @@
 {
   "nodes": {
+    "agent-skills": {
+      "inputs": {
+        "chrome": "chrome",
+        "home-manager": [
+          "home-manager"
+        ],
+        "lancetnik": "lancetnik",
+        "nixpkgs": [
+          "aurora",
+          "nixpkgs"
+        ],
+        "pocock": "pocock"
+      },
+      "locked": {
+        "lastModified": 1798579573,
+        "narHash": "sha256-CPSOEUEbbRtfGj8risCVOcWWFIbKKnHCLGMiwCoVVFM=",
+        "owner": "pyrorhythm",
+        "repo": "agent-skills",
+        "rev": "7f77bd713b578217d17ce7070ea332bfc455d5bd",
+        "type": "github"
+      },
+      "original": {
+        "owner": "pyrorhythm",
+        "repo": "agent-skills",
+        "rev": "7f77bd713b578217d17ce7070ea332bfc455d5bd",
+        "type": "github"
+      }
+    },
     "apple-silicon": {
       "inputs": {
         "flake-compat": "flake-compat",
@@ -41,6 +69,23 @@
         "owner": "aurora-silicon",
         "ref": "channel-testing",
         "repo": "nixos-aurora",
+        "type": "github"
+      }
+    },
+    "chrome": {
+      "flake": false,
+      "locked": {
+        "lastModified": 1797260082,
+        "narHash": "sha256-lod8M7V4xZWiIxeiVGNwwAFh0QfYDr2OIhxNp9T9eRQ=",
+        "owner": "GoogleChrome",
+        "repo": "modern-web-guidance",
+        "rev": "f86bda736bdb4cf7391e097b74adb0c2c8b700d0",
+        "type": "github"
+      },
+      "original": {
+        "owner": "GoogleChrome",
+        "repo": "modern-web-guidance",
+        "rev": "f86bda736bdb4cf7391e097b74adb0c2c8b700d0",
         "type": "github"
       }
     },
@@ -145,6 +190,23 @@
         "type": "github"
       }
     },
+    "lancetnik": {
+      "flake": false,
+      "locked": {
+        "lastModified": 1796935379,
+        "narHash": "sha256-k43ZNu2F+ghiTqiaYMkMITLv/30QrpTTaIxcPRwH+lc=",
+        "owner": "Lancetnik",
+        "repo": "skills",
+        "rev": "e7c6c14d31d51d3c72675ff5b504f78d6eacc6ba",
+        "type": "github"
+      },
+      "original": {
+        "owner": "Lancetnik",
+        "repo": "skills",
+        "rev": "e7c6c14d31d51d3c72675ff5b504f78d6eacc6ba",
+        "type": "github"
+      }
+    },
     "machine": {
       "flake": false,
       "locked": {
@@ -236,8 +298,26 @@
         "type": "github"
       }
     },
+    "pocock": {
+      "flake": false,
+      "locked": {
+        "lastModified": 1798474392,
+        "narHash": "sha256-pMzH5b/Cli220SwAfGRBClUT2EsShgoivC1O+0XPbrA=",
+        "owner": "mattpocock",
+        "repo": "skills",
+        "rev": "558baad362af1352fb24c7998d758ba15ed8d581",
+        "type": "github"
+      },
+      "original": {
+        "owner": "mattpocock",
+        "repo": "skills",
+        "rev": "558baad362af1352fb24c7998d758ba15ed8d581",
+        "type": "github"
+      }
+    },
     "root": {
       "inputs": {
+        "agent-skills": "agent-skills",
         "aurora": "aurora",
         "helium": "helium",
         "home-manager": "home-manager",

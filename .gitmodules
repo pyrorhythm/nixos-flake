@@ -1,3 +1,6 @@
 [submodule "flakes/sota-connect"]
 	path = flakes/sota-connect
 	url = https://github.com/pyrorhythm/sota-connect-flake.git
+[submodule "flakes/agent-skills"]
+	path = flakes/agent-skills
+	url = https://github.com/pyrorhythm/agent-skills.git

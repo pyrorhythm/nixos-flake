@@ -2,6 +2,12 @@
   description = "Aurora Silicon NixOS workstation";
 
   inputs = {
+    agent-skills = {
+      url = "github:pyrorhythm/agent-skills/7f77bd713b578217d17ce7070ea332bfc455d5bd";
+      inputs.nixpkgs.follows = "aurora/nixpkgs";
+      inputs.home-manager.follows = "home-manager";
+    };
+
     aurora.url = "github:aurora-silicon/nixos-aurora/channel-testing";
     helium.url = "github:oxcl/nix-flake-helium-browser";
     home-manager = {
@@ -27,10 +33,10 @@
   };
 
   outputs =
-    { aurora, helium, home-manager, machine, sops-nix, sota-connect, ... }:
+    { agent-skills, aurora, helium, home-manager, machine, sops-nix, sota-connect, ... }:
     let
       workstation = import ./hosts/nixos-navi {
-        inherit aurora helium home-manager machine sops-nix sota-connect;
+        inherit agent-skills aurora helium home-manager machine sops-nix sota-connect;
       };
       inherit (workstation) host;
     in
