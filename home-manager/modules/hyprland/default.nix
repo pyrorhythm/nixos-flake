@@ -8,6 +8,8 @@
     ./rules.nix
   ];
 
+  services.hyprpolkitagent.enable = true;
+
   wayland.windowManager.hyprland = {
     enable = true;
     configType = "lua";
