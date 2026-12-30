@@ -9,7 +9,12 @@
     };
 
     aurora.url = "github:aurora-silicon/nixos-aurora/channel-testing";
-    helium.url = "github:oxcl/nix-flake-helium-browser";
+
+    helium = {
+      url = "github:oxcl/nix-flake-helium-browser";
+      inputs.nixpkgs.follows = "aurora/nixpkgs";
+    };
+
     home-manager = {
       url = "github:nix-community/home-manager/b6cc56a63aff4bbf35f9b147820d3ff55a4acdce";
       inputs.nixpkgs.follows = "aurora/nixpkgs";
