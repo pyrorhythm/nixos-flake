@@ -4,6 +4,7 @@
     ./ssh.nix
     ./fonts.nix
     ./hyprland
+    ./screenshots.nix
     ./waybar.nix
     ./zed.nix
     ./ghostty.nix
