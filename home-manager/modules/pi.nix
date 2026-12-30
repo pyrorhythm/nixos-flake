@@ -6,6 +6,7 @@
     settings.packages = [
       "npm:billion-context"
       "npm:pi-web-access"
+      "npm:pi-ask-questions@0.4.1"
       "npm:pi-background-tasks"
     ];
   };
