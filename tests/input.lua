@@ -2,7 +2,7 @@
 local configPath = assert(arg[1], "expected the generated hyprland.lua path")
 local fn, shift, f1, volume = 472, 50, 67, 123
 local handler, switches, layout = nil, 0, 0
-local input, bindings, env = nil, {}, {}
+local input, bindings, flags, env = nil, {}, {}, {}
 local window, sent
 local function ignore() end
 local function dispatcher(name)
@@ -21,9 +21,9 @@ local mock = {
         table.insert(sent, action.args[1])
         return { ok = true }
     end,
-    bind = function(key, action)
+    bind = function(key, action, options)
         assert(not bindings[key], "duplicate binding: " .. key)
-        bindings[key] = action
+        bindings[key], flags[key] = action, options or {}
     end,
     env = function(key, value)
         assert(not env[key], "duplicate environment variable: " .. key)
@@ -75,6 +75,20 @@ for key in pairs(bindings) do
     assert(not key:find("CTRL") or key == "SUPER + CTRL + SHIFT + M", key)
 end
 assert(not bindings["SUPER + M"])
+
+for key, action in pairs({
+    MonBrightnessDown = "brightness-down", MonBrightnessUp = "brightness-up",
+    DoNotDisturb = "focus", AudioPrev = "previous", AudioNext = "next",
+    AudioPlay = "play-pause", AudioPause = "play-pause", AudioMute = "mute",
+    AudioLowerVolume = "volume-down", AudioRaiseVolume = "volume-up",
+}) do
+    local name = "XF86" .. key
+    local path = command(name, "exec_cmd")
+    assert(path:match("^/nix/store/[^/]+/bin/panel%-control (.+)$") == action, name)
+    local repeatable = action:match("%-up$") or action:match("%-down$")
+    assert(flags[name].locked and (flags[name].repeating or false) == (repeatable ~= nil), name)
+end
+assert(not flags.XF86AudioMicMute.repeating)
 
 local function edit(class, key, mods, code)
     window, sent = class and { class = class }, {}

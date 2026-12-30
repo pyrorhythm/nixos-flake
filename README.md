@@ -31,6 +31,19 @@ back using the saved original system path instead. Check home files separately:
 restore `~/.config/hypr/hyprland.lua.pre-home-manager` if created and needed,
 and restore the Pi backup if necessary. Rollback does not undo mutable merges.
 
+## Apple media keys and Waybar
+
+Use the icons on the top row: F1/F2 adjust the panel (minimum 1%), F6 toggles
+Mako's Do Not Disturb, F7–F9 control MPRIS playback and F10–F12 mute or
+adjust the default output. Holding a level key repeats it; toggles fire once.
+The keys work even when Waybar is stopped.
+
+Hover over the sun or speaker to reveal a slider, scroll either icon to step,
+or click the speaker or moon to toggle mute or focus. The pill beside the
+workspaces shows the playing or paused track, including browser video when
+exposed via MPRIS. Click for play/pause, middle-click for previous, right-click
+for next. Level and focus changes briefly replace the track in place.
+
 ## Working on embedded flakes
 
 Normal builds use published inputs pinned in `flake.nix` and `flake.lock`.

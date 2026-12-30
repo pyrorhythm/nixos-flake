@@ -1,4 +1,4 @@
-{ config, lib, ... }:
+{ config, lib, pkgs, ... }:
 
 let
   inherit (lib.generators) mkLuaInline toLua;
@@ -27,6 +27,7 @@ let
   # Ghostty and Zed handle Alt+digits natively.
   tab = digit: shortcut "ALT + ${toString digit}" (chord "CTRL" (9 + digit)) null;
   mouse = button: action: bind "SUPER + mouse:${button}" (dispatch action null) { mouse = true; };
+  control = import ../controls.nix { inherit pkgs; };
   media = key: command: bind "XF86${key}" (dispatch "exec_cmd" command) { locked = true; };
   repeatKey = key: command: bind "XF86${key}" (dispatch "exec_cmd" command) {
     locked = true;
@@ -89,15 +90,16 @@ in
     (mouse "272" "window.drag")
     (mouse "273" "window.resize")
 
-    (repeatKey "AudioRaiseVolume" "wpctl set-volume -l 1 @DEFAULT_AUDIO_SINK@ 5%+")
-    (repeatKey "AudioLowerVolume" "wpctl set-volume @DEFAULT_AUDIO_SINK@ 5%-")
-    (repeatKey "AudioMute" "wpctl set-mute @DEFAULT_AUDIO_SINK@ toggle")
-    (repeatKey "AudioMicMute" "wpctl set-mute @DEFAULT_AUDIO_SOURCE@ toggle")
-    (repeatKey "MonBrightnessUp" "brightnessctl -e4 -n2 set 5%+")
-    (repeatKey "MonBrightnessDown" "brightnessctl -e4 -n2 set 5%-")
-    (media "AudioNext" "playerctl next")
-    (media "AudioPause" "playerctl play-pause")
-    (media "AudioPlay" "playerctl play-pause")
-    (media "AudioPrev" "playerctl previous")
+    (repeatKey "MonBrightnessDown" "${control} brightness-down")
+    (repeatKey "MonBrightnessUp" "${control} brightness-up")
+    (media "DoNotDisturb" "${control} focus")
+    (media "AudioPrev" "${control} previous")
+    (media "AudioPlay" "${control} play-pause")
+    (media "AudioPause" "${control} play-pause")
+    (media "AudioNext" "${control} next")
+    (media "AudioMute" "${control} mute")
+    (media "AudioMicMute" "wpctl set-mute @DEFAULT_AUDIO_SOURCE@ toggle")
+    (repeatKey "AudioLowerVolume" "${control} volume-down")
+    (repeatKey "AudioRaiseVolume" "${control} volume-up")
   ];
 }
