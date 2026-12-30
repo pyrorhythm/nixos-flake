@@ -6,6 +6,7 @@
   machine,
   sops-nix,
   sota-connect,
+  vesper,
 }:
 
 let
@@ -52,6 +53,7 @@ in
           users.${username} = import ../../home-manager;
         };
       }
+      (import ./vesper.nix { inherit system username vesper; })
       sota-connect.nixosModules.default
       ({ config, ... }: {
         services.sota-connect = {

@@ -31,6 +31,34 @@ back using the saved original system path instead. Check home files separately:
 restore `~/.config/hypr/hyprland.lua.pre-home-manager` if created and needed,
 and restore the Pi backup if necessary. Rollback does not undo mutable merges.
 
+## Vesper authentication prompts
+
+This host uses the [Vesper binary release](https://github.com/pyrorhythm/vesper/releases/tag/v0.1.0),
+not a source submodule. The locked `vesper-nix.tar.gz` selects a checked
+ARM64 package without compiling Rust. To update, change the versioned URL,
+run `nix flake lock` and review the new hash, modules and package before use.
+
+`vesper settings` opens the desktop app. The passive sudo banner is only for
+`pyro`; `!pam_silent` also permits other PAM messages for this account. Check
+the request in the terminal before touching the reader. PAM still handles
+fingerprints and password fallback. No enrollment or key loading is automatic.
+
+The GnuPG and OpenSSH prompts are system-wide defaults for separate user
+agents. GnuPG selects curses if Wayland layer-shell is unavailable before
+the request. SSH keeps its normal terminal behavior; only askpass requests
+use Vesper. A fingerprint is not a substitute for a key passphrase.
+
+Keep an independent admin session available for the first switch. Plan for
+SSH agent restarts to forget loaded keys and a fresh graphical login to pick
+up the environment. Check `vesper status` and the user service:
+
+```sh
+systemctl --user is-active vesper-sudo-notices.service
+```
+
+To undo the integration, restore the previous generation as described above;
+stopping the listener alone only hides banners.
+
 ## Apple media keys and Waybar
 
 Use the icons on the top row: F1/F2 adjust the panel (minimum 1%), F6 toggles
@@ -64,7 +92,7 @@ local code; the lock file is not rewritten. Use trusted checkouts and `git add`
 new files inside the submodule so Nix sees them. Omit the option to return
 to the published versions without discarding local edits.
 
-For each new flake, use `git submodule add <public-url> flakes/<input-name>`
+For each new embedded source flake, use `git submodule add <public-url> flakes/<input-name>`
 and declare the matching root input. Use letters, digits, `_` and `-` for
 names. Publish child commits first, then update the parent gitlink and input
 revision together, run `nix flake lock` and review the lock diff.

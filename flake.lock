@@ -482,7 +482,8 @@
         "home-manager": "home-manager",
         "machine": "machine",
         "sops-nix": "sops-nix",
-        "sota-connect": "sota-connect"
+        "sota-connect": "sota-connect",
+        "vesper": "vesper"
       }
     },
     "rune-guide": {
@@ -566,6 +567,24 @@
         "owner": "nix-systems",
         "repo": "default",
         "type": "github"
+      }
+    },
+    "vesper": {
+      "inputs": {
+        "nixpkgs": [
+          "aurora",
+          "nixpkgs"
+        ]
+      },
+      "locked": {
+        "lastModified": 1798622862,
+        "narHash": "sha256-hhMJTgxXGNNVOyU4Q+ramGkQfNbRLCHBNLKF/sLK1Zs=",
+        "type": "tarball",
+        "url": "https://github.com/pyrorhythm/vesper/releases/download/v0.1.0/vesper-nix.tar.gz"
+      },
+      "original": {
+        "type": "tarball",
+        "url": "https://github.com/pyrorhythm/vesper/releases/download/v0.1.0/vesper-nix.tar.gz"
       }
     }
   },

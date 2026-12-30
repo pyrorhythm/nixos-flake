@@ -7,6 +7,8 @@ let
   hyprConfig = home.xdg.configFile."hypr/hyprland.lua".source;
 in
 {
+  vesper = import ./vesper.nix { inherit config pkgs username; };
+
   input = pkgs.runCommandLocal "check-hyprland-input" { } ''
     export HOME="$TMPDIR" XDG_RUNTIME_DIR="$TMPDIR"
     ${hyprland}/bin/Hyprland --verify-config --config ${hyprConfig}

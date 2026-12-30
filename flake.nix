@@ -30,6 +30,11 @@
       inputs.nixpkgs.follows = "aurora/nixpkgs";
     };
 
+    vesper = {
+      url = "tarball+https://github.com/pyrorhythm/vesper/releases/download/v0.1.0/vesper-nix.tar.gz";
+      inputs.nixpkgs.follows = "aurora/nixpkgs";
+    };
+
     # Replace just this file with the installer module for a host build.
     machine = {
       url = "path:./modules/hardware.nix";
@@ -38,10 +43,10 @@
   };
 
   outputs =
-    { agent-skills, aurora, helium, home-manager, machine, sops-nix, sota-connect, ... }:
+    { agent-skills, aurora, helium, home-manager, machine, sops-nix, sota-connect, vesper, ... }:
     let
       workstation = import ./hosts/nixos-navi {
-        inherit agent-skills aurora helium home-manager machine sops-nix sota-connect;
+        inherit agent-skills aurora helium home-manager machine sops-nix sota-connect vesper;
       };
       inherit (workstation) host;
     in
