@@ -11,5 +11,6 @@
     ./zsh.nix
     ./agent-skills.nix
     ./pi.nix
+    ./pi-plugins.nix
   ];
 }
