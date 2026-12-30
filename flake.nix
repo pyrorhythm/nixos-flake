@@ -3,7 +3,7 @@
 
   inputs = {
     agent-skills = {
-      url = "github:pyrorhythm/agent-skills/2ef9602e7ca3245b796737dac70f0ab7306cc026";
+      url = "github:pyrorhythm/agent-skills/5134eced50c902aad8fb97bd249501b9555e27f3";
       inputs.nixpkgs.follows = "aurora/nixpkgs";
       inputs.home-manager.follows = "home-manager";
     };

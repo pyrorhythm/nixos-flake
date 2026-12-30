@@ -15,6 +15,11 @@
       "triage"
       "modern-web-guidance"
 
+      "interface-design"
+      "product-design"
+      "design-systems"
+      "design-review"
+
       "nixos"
       "conventional-commits"
       "git-worktrees"
